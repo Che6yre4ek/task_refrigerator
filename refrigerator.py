@@ -5,6 +5,7 @@ class Item:
     def __repr__(self):
         return self.name
 
+
 class Door:
     def __init__(self):
         self._is_open = False
@@ -23,21 +24,22 @@ class Door:
             self._is_open = False
             print("Дверь закрыта.")
 
-    def is_open(self) -> bool:
+    def is_open(self):
         return self._is_open
+
 
 class Storage:
     def __init__(self, capacity: int):
         self.capacity = capacity
         self._items = []
 
-    def add(self, item: Item) -> bool:
+    def add(self, item):
         if len(self._items) >= self.capacity:
             return False
         self._items.append(item)
         return True
 
-    def remove(self, item_name: str):
+    def remove(self, item_name):
         for i, item in enumerate(self._items):
             if item.name == item_name:
                 return self._items.pop(i)
@@ -46,8 +48,9 @@ class Storage:
     def get_items(self):
         return self._items.copy()
 
-    def is_full(self) -> bool:
+    def is_full(self):
         return len(self._items) >= self.capacity
+
 
 class Refrigerator:
     def __init__(self, capacity: int):
@@ -60,75 +63,65 @@ class Refrigerator:
     def close(self):
         self.door.close()
 
-    def add(self, item: Item) -> str:
+    def add(self, item):
         if not self.door.is_open():
             return "Дверь закрыта. Откройте холодильник."
         if self.storage.is_full():
-            return "Холодильник полон. Нельзя добавить еще что-то."
+            return "Холодильник полон."
         self.storage.add(item)
-        return f"{item.name} добавлен в холодильник."
+        return f"{item.name} добавлен."
 
-    def remove(self, item_name: str) -> str:
+    def remove(self, item_name):
         if not self.door.is_open():
             return "Дверь закрыта. Откройте холодильник."
         removed = self.storage.remove(item_name)
         if removed:
-            return f"{removed.name} удалён из холодильника."
-        return f"{item_name} нет в холодильнике."
+            return f"{removed.name} удалён."
+        return f"{item_name} не найден."
 
-    def show_contents(self) -> str:
+    def show_contents(self):
         if not self.door.is_open():
-            return "Дверь закрыта. Откройте холодильник, чтобы увидеть содержимое."
+            return "Дверь закрыта. Откройте холодильник."
         items = self.storage.get_items()
         if not items:
             return "Холодильник пуст."
-        return "В холодильнике: " + ", ".join(str(item) for item in items)
+        return "Внутри: " + ", ".join(str(i) for i in items)
+
 
 def print_menu():
-    print("\n" + "="*40)
-    print("УПРАВЛЕНИЕ ХОЛОДИЛЬНИКОМ")
-    print("="*40)
-    print("1. Открыть дверь")
+    print("\n1. Открыть дверь")
     print("2. Закрыть дверь")
     print("3. Положить предмет")
     print("4. Достать предмет")
     print("5. Показать содержимое")
     print("6. Выйти")
-    print("-"*40)
+
 
 if __name__ == "__main__":
-    fridge = Refrigerator(capacity=5)
-    print("У тебя есть холодильник! Его вместимость 5 предметов.")
+    fridge = Refrigerator(5)
+    print("Холодильник готов (вместимость 5).")
 
     while True:
         print_menu()
-        choice = input("Выберите действие (1-6): ")
+        choice = input("Выбери действие: ")
 
         if choice == "1":
             fridge.open()
-
         elif choice == "2":
             fridge.close()
-
         elif choice == "3":
-            name = input("Введите название предмета: ")
-            result = fridge.add(Item(name))
-            print(result)
-
+            name = input("Название предмета: ")
+            print(fridge.add(Item(name)))
         elif choice == "4":
             if not fridge.door.is_open():
-                print("Дверь закрыта. Откройте холодильник.")
+                print("Дверь закрыта.")
             else:
-                name = input("Введите название предмета: ")
-                result = fridge.remove(name)
-                print(result)
-
+                name = input("Название предмета: ")
+                print(fridge.remove(name))
         elif choice == "5":
             print(fridge.show_contents())
-
         elif choice == "6":
-            print("До свидания!")
+            print("Пока!")
             break
-
         else:
-            print("Неверный ввод. Попробуйте снова.")
+            print("Неверный ввод.")
